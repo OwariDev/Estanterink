@@ -4,7 +4,10 @@ Logo según boceto a mano de Owari: libros verticales de distinto alto,
 ancho, gris y posición sobre libro horizontal/base oscura tipo repisa,
 con uno diagonal apoyado a la derecha.
 Cabecera: hora/fecha izquierda, batería con % junto, logo grande
-centrado a la derecha-centro, casa y engrane a la derecha, sin nombre app.
+centrado a la derecha-centro, casa y engrane grandes a la derecha,
+sin texto bajo esos botones y sin nombre app. Iconos dibujados con
+líneas simples, proporcionales a la cabecera, sin marcos ni imágenes
+que ensucien la interfaz.
 Regla visual: título y %/estado DENTRO de la portada (abajo), no debajo;
 la repisa queda limpia justo bajo los libros, sin texto entre libro y repisa.
 La etiqueta de la segunda repisa va ARRIBA de esa repisa.
@@ -12,6 +15,7 @@ Uso: python3 tools/make_bocetos.py
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+import math
 import textwrap
 
 OUT = Path(__file__).resolve().parent.parent / "bocetos"
@@ -70,10 +74,40 @@ def logo_file():
     draw_logo(d,176,420,160,103)  # vista chiquita, como en cabecera
     img.save(OUT/"00-logo.png")
 
+def draw_home_icon(d, cx, cy, size=52):
+    """Casa grande y simple, sin texto ni marco de botón."""
+    half = size // 2
+    # Techo ancho con aleros, cuerpo y puerta: se lee de un vistazo.
+    d.line([cx-half, cy-4, cx, cy-half, cx+half, cy-4],
+           fill=INK, width=6, joint="curve")
+    d.line([cx-half+8, cy-8, cx-half+8, cy+half-3,
+            cx+half-8, cy+half-3, cx+half-8, cy-8],
+           fill=INK, width=5, joint="curve")
+    d.rectangle([cx-7, cy+5, cx+7, cy+half-3], outline=INK, width=4)
+
+def draw_gear_icon(d, cx, cy, size=52):
+    """Engrane grande y simple, sin texto ni marco de botón."""
+    r_out, r_body, r_hole = size/2, size*0.36, size*0.16
+    # Ocho dientes cortos y gruesos alrededor de un cuerpo redondo.
+    for i in range(8):
+        a = math.radians(i*45)
+        # Rectángulo radial de cada diente.
+        pts = []
+        for r, da in [(r_body-2, -0.20), (r_out, -0.14),
+                      (r_out, 0.14), (r_body-2, 0.20)]:
+            pts.append((cx + r*math.cos(a+da), cy + r*math.sin(a+da)))
+        d.polygon(pts, fill=INK)
+    # Cuerpo claro con contorno grueso: mismo peso visual que la casa
+    # y una cabecera limpia, sin un bloque negro que domine.
+    d.ellipse([cx-r_body, cy-r_body, cx+r_body, cy+r_body],
+              fill=PAPER, outline=INK, width=5)
+    d.ellipse([cx-r_hole, cy-r_hole, cx+r_hole, cy+r_hole],
+              fill=PAPER, outline=INK, width=4)
+
 def canvas(title, subtitle):
     # Cabecera del boceto a mano, igual en todas las pantallas:
-    # hora/fecha izquierda, batería %, logo grande derecha-centro,
-    # casa y engrane derecha. Sin nombre de la app en ningún lado.
+    # hora/fecha izquierda, batería %, logo grande derecha-centro y
+    # casa/engrane grandes a la derecha, sin texto. Sin nombre de la app.
     img = Image.new("L", (W,H), PAPER); d = ImageDraw.Draw(img)
     d.rectangle([8,8,W-9,H-9], outline=INK, width=3)
     text(d,(24,18),"12:12 p.m.",17,True)
@@ -83,11 +117,12 @@ def canvas(title, subtitle):
     d.rectangle([188,34,196,46],fill=INK)
     d.rectangle([132,26,168,54],fill=MID)
     text(d,(158,40),"60",17,True,INK,"mm")
-    # logo más grande y centrado (derecha-centro)
-    draw_logo(d,208,8,150,96)
-    # casa y engrane a la derecha
-    text(d,(392,20),"⌂",30,True,INK,"ma"); text(d,(392,58),"Inicio",10,False,INK,"ma")
-    text(d,(438,20),"⚙",28,True,INK,"ma"); text(d,(438,58),"Ajustes",10,False,INK,"ma")
+    # Logo grande y centrado (derecha-centro), con aire para los botones.
+    draw_logo(d,202,10,140,90)
+    # Inicio y Ajustes: solo iconos grandes, fáciles de ver y tocar,
+    # proporcionales al logo/cabecera; sin texto ni marcos que ensucien.
+    draw_home_icon(d,382,54,50)
+    draw_gear_icon(d,438,54,50)
     badge(d,16,16,1)
     if title:  # nombre de pantalla, chiquito bajo la fecha (no es la app)
         text(d,(24,70),title,12,True,GRAY)
