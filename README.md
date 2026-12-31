@@ -214,7 +214,7 @@ Nombres, no números, como en los juegos.
 
 ## 14. Publicación GitHub / tienda
 
-- **Repo:** `OwariDev/Estanterink`, público cuando Yeudiel diga.
+- **Repo:** `OwariDev/Estanterink`, público cuando Owari diga.
 - **README bilingüe** con capturas simuladas como los juegos.
 - **Topic:** `licorice-ink-app`.
 - **Social preview:** imagen 1280×640, para que se vea al buscarla.
