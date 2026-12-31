@@ -1,89 +1,6 @@
-# Estanterink — GDD / Documento de diseño
+# Estanterink
 
-> **Estado:** borrador vivo, para que Yeudiel lo termine de modificar.
-> Lo ya sabido está relleno; lo que falta decidir está marcado como
-> **`[YEUDIEL: …]`**. Borra cada marca cuando la resuelvas.
->
-> Este archivo es el `README.md` del repo a propósito: GitHub lo muestra
-> en la portada, con las imágenes ya renderizadas. Si prefieres que la
-> portada sea otra cosa, renómbralo a `GDD.md` y las rutas de imágenes
-> siguen funcionando igual, porque son relativas.
-
----
-
-## Cómo se escribe este documento (ejemplo de formato)
-
-Esto es Markdown: texto plano con marcas ligeras. Al verlo en GitHub o
-en la vista previa de VS Code se convierte en documento con títulos,
-listas, tablas e imágenes.
-
-| Quieres… | Escribes… |
-|---|---|
-| Título grande | `# Título` |
-| Sección | `## Sección` |
-| Subsección | `### Subsección` |
-| **Negrita** | `**texto**` |
-| *Cursiva* | `*texto*` |
-| Lista | `- elemento` (una línea por elemento) |
-| Lista numerada | `1. elemento` |
-| Casilla por hacer | `- [ ] pendiente` |
-| Casilla hecha | `- [x] hecho` |
-| Código o nombre técnico | `` `ctx.reader` `` |
-| Cita o aviso | `> texto del aviso` |
-| Nota invisible al renderizar | `<!-- esto no se ve en GitHub -->` |
-
-Una tabla se escribe así, con guiones separando el encabezado:
-
-```markdown
-| Símbolo | Significado |
-|---|---|
-| ⌂ | Inicio |
-| ⚙ | Ajustes |
-```
-
-### Cómo se ponen las imágenes
-
-La imagen vive en la carpeta `bocetos/` y se referencia con una ruta
-relativa desde este archivo:
-
-```markdown
-![Descripción corta de la imagen](bocetos/01-inicio.png)
-```
-
-- El texto entre corchetes describe la imagen (se ve si la imagen no
-  carga y lo leen los lectores de pantalla). Pon algo útil, no «imagen».
-- La ruta entre paréntesis es relativa a este `README.md`. Por eso
-  funciona igual en GitHub, en VS Code y en tu compu, sin enlaces rotos.
-- Para agregar un boceto tuyo: guarda la foto o captura en `bocetos/`
-  con un nombre sin espacios ni acentos (ej. `bocetos/05-mi-idea.jpg`)
-  y agrega la línea de arriba donde quieras que aparezca.
-- Numerar los archivos (`01-`, `02-`…) mantiene el orden en la carpeta.
-- Los bocetos de ejemplo de este documento se pueden regenerar con
-  `python3 tools/make_bocetos.py`. Son esquemas de acomodo, no capturas.
-
-### Cómo editarlo
-
-**En GitHub web** (sin instalar nada):
-
-1. Abre el repo y entra a este `README.md`.
-2. Pulsa el lápiz ✏️ («Edit this file»).
-3. Escribe; con la pestaña **Preview** ves cómo queda, imágenes incluidas.
-4. Para subir un boceto nuevo: entra a la carpeta `bocetos/`, botón
-   **Add file → Upload files**, arrastra la imagen y confirma.
-5. Al guardar, GitHub pide un mensaje de cambio (*commit*): una frase
-   corta basta, ej. `GDD: acomodo de biblioteca`.
-
-**En VS Code** (en tu compu):
-
-1. Clona el repo o abre la carpeta del proyecto.
-2. Edita este archivo y pulsa `Ctrl+Shift+V` para la vista previa
-   lado a lado; las imágenes de `bocetos/` se ven ahí mismo.
-3. Pegar una imagen en el editor la guarda sola en la carpeta y
-   escribe la referencia por ti (según tu configuración).
-4. Guarda, y sube los cambios con el panel de Git (*commit* + *push*).
-
-> Regla de la casa: si una decisión cambia el acomodo, actualiza también
-> el boceto o agrega uno nuevo. Texto y dibujo cuentan lo mismo.
+> **Estado:** En desarrollo.
 
 ---
 
@@ -97,8 +14,8 @@ relativa desde este archivo:
 
 ## 2. Idea en una frase
 
-«Estantería tipo KOReader para la X4 Pro: libro actual con portada y
-progreso, libros en curso, biblioteca completa y lanzador de apps,
+«Estantería basada en bookshelf para la X4 Pro: libro actual con portada y
+progreso, libros en curso, biblioteca completa, lanzador de apps, apps recientes, apps fijadas y acceso a carpetas
 con opción de quedar como pantalla de inicio del lector.»
 
 ## 3. Público y plataforma
@@ -108,8 +25,8 @@ con opción de quedar como pantalla de inicio del lector.»
 - **Idiomas:** ES / EN, bilingüe completo.
 - **Dispositivo:** XTEINK X4 Pro, firmware stock Licorice, vertical.
 - **API mínima:** 2.34 (permisos `reader`, `apps`, `folders`,
-  `"home": true`). Probada en el lector de Yeudiel: **API 2.47**.
-- **Red:** ninguna. Sin permiso `net`; todo es local.
+  `"home": true`). Probada en el lector de OwariDev: **API 2.47**.
+- **Red:** ninguna. Sin necesidad de permisos `net`; todo es local.
 
 ### Lo que la sonda ya comprobó en hardware (2026-12-30)
 
@@ -132,23 +49,22 @@ con opción de quedar como pantalla de inicio del lector.»
 
 ![Boceto de la pantalla de inicio: libro actual, en curso, apps recientes y barra inferior](bocetos/01-inicio.png)
 
+0. **Cabecera** Reloj personalizable en formato 12 o 24 hrs, bateria con el porcentaje, botones de inicio ▪︎ ajustes ⚙.
 1. **Libro actual** grande: portada, título, autor, barra de progreso
    y acción de continuar. Un toque abre el libro donde iba.
-2. **En curso:** repisa con los demás libros empezados, portada y
-   porcentaje leído. `[YEUDIEL: ¿cuántos se ven, 3 como el boceto o más pequeños?]`
+2. **Biblioteca:** repisa con los demás libros, portada y filtros.
 3. **Apps recientes:** icono + nombre, un toque las abre.
-4. **Barra inferior** sin bordes: Inicio · Biblioteca · Apps · Ajustes · Salir.
+4. **Barra inferior** solo borde superior:  Biblioteca · Apps · Archivos · Salir.
 
 ### 4.2 Biblioteca
 
 ![Boceto de la biblioteca: filtro, orden, cuadrícula de portadas y paginación](bocetos/02-biblioteca.png)
 
-1. **Buscar / filtrar** la biblioteca.
-   `[YEUDIEL: ¿filtro por texto, por estado (en curso / sin empezar / terminado), o ambos?]`
-2. **Ordenar:** menú desplegable.
-   `[YEUDIEL: ¿orden por defecto: reciente, título, autor, progreso?]`
+1. **Buscar / filtrar** la biblioteca se filtra por estado (en curso / sin empezar / terminado), fecha de añadido, tipo de archivo, autor;
+Se busca por nombre de titulo.
+2. **Ordenar:** menú desplegable. orden por defecto: reciente.
 3. **Cuadrícula de portadas** con título y autor debajo.
-   `[YEUDIEL: ¿portadas grandes 3 por fila o lista con portada chica?]`
+   Portadas grandes 3 por fila o lista con portada chica, se puede cambiar entre ambas.
 4. **Paginación** con flechas y «Página 1 de N». Nada avanza solo.
 
 ### 4.3 Apps
@@ -156,19 +72,18 @@ con opción de quedar como pantalla de inicio del lector.»
 ![Boceto del lanzador de apps: recientes arriba y todas abajo](bocetos/03-apps.png)
 
 1. **Recientes** primero, icono + nombre.
-2. **Todas** las apps instaladas debajo, en cuadrícula.
-   `[YEUDIEL: ¿apps fijadas por ti arriba, como Reading Home, o solo recientes?]`
+2. **Todas** las apps instaladas debajo, en cuadrícula. Apps fijadas máx 2 y recientes max 4, min 2.
 
 ### 4.4 Ajustes e inicio predefinido
 
 ![Boceto de ajustes: idioma, tema, ponerse de inicio con aviso y quitarse de inicio](bocetos/04-ajustes-inicio.png)
 
 1. **Idioma:** ES | EN.
-2. **Tema:** Auto · Claro · Oscuro.
-3. **Ponerme como pantalla de inicio:** acción principal.
+2. **Tema:** Auto.
+3. **Definir como pantalla de inicio:** acción principal.
 4. **Aviso antes de confirmar:** abrirá al encender, tras el bloqueo
-   y al salir del lector y de otras apps. Confirmar / Cancelar.
-5. **Quitarme de inicio:** siempre visible, nunca escondido en un menú.
+   y al salir del lector y de otras apps. Sí / No.
+5. **Remover de inicio:** siempre visible, nunca escondido en un menú.
 
 ### 4.5 Estados vacíos y de error
 
@@ -176,7 +91,7 @@ con opción de quedar como pantalla de inicio del lector.»
 - Biblioteca vacía: mensaje claro, sin pantalla en blanco.
 - Una sección que falle no tumba la pantalla: se omite o se marca,
   el resto sigue funcionando.
-- `[YEUDIEL: ¿qué se ve si un libro no tiene portada: lomo dibujado con el título, o recuadro con iniciales?]`
+- Si un libro no tiene portada: lomo dibujado con el título.
 
 ## 5. Flujo principal
 
@@ -191,15 +106,15 @@ con opción de quedar como pantalla de inicio del lector.»
 7. Salir (✕) vuelve a la página del sistema sin quitar el inicio.
 
 - **Nada avanza solo:** cada paso importante lo confirma el usuario.
-- `[YEUDIEL: ¿un toque abre el libro directo, o dos toques: primero ficha con datos y luego abrir?]`
-- `[YEUDIEL: ¿toque largo en un libro hace algo (marcar terminado, quitar de en curso)?]`
+- Un toque abre el libro directo.
+- Toque largo abre menu de opciones: Informacion▪borrar cache▪︎borrar libro▪︎ver en carpeta.
 
 ## 6. Controles
 
 - **Toque:** portadas, iconos y barra inferior; botones sin borde,
   con símbolo + nombre, nunca solo icono críptico.
 - **Botones físicos de página:** avanzar/retroceder página en
-  Biblioteca y Apps. `[YEUDIEL: ¿también en Inicio para rotar en curso?]`
+  Biblioteca y Apps. También en Inicio para rotar en curso.
 - **Back:** en inicio abre funciones del sistema; Back largo va a la
   estantería del sistema (comportamiento del host, documentarlo en ayuda).
 - **Refresco parcial** al tocar; refresco completo solo si hace falta.
@@ -211,11 +126,12 @@ con opción de quedar como pantalla de inicio del lector.»
   que entrega el sistema y el icono de la app.
 - **Menú y pantallas con el mismo estilo:** encabezado y barra
   inferior idénticos en todas.
-- **Tema:** Auto / Claro / Oscuro, siguiendo el modo del lector.
+- **Tema:** Auto: Siguiendo el modo del lector.
 - **Texto:** medir y ajustar para que ningún título se corte feo;
   truncar con «…» solo como último recurso.
-- `[YEUDIEL: ¿repisa dibujada bajo cada fila de portadas, o cuadrícula limpia?]`
-- `[YEUDIEL: ¿portada en pantalla de reposo/bloqueo como Reading Home, sí o no?]`
+El título del libro selwccionado (dejando presionado) o en lectura se ve como marquesina.
+- Repisa dibujada bajo cada fila de portadas (abajo de los nombres).
+- Portada en pantalla de reposo/bloqueo como Reading Home, como opcion a elegir o la que el usuario tenga.
 
 ## 8. Símbolos
 
@@ -230,7 +146,8 @@ Cada símbolo significa algo y se explica en la ayuda de la app.
 | ✕ | Salir a la página del sistema |
 | ↻ | Recargar datos |
 | ? | Ayuda |
-| `[YEUDIEL: …]` | ¿símbolo para «terminado» y para «sin empezar»? |
+|  | terminado | 
+|  | sin empezar |
 
 ## 9. Vistas / modos con nombre
 
