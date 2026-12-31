@@ -1,149 +1,211 @@
 #!/usr/bin/env python3
-"""Genera bocetos anotados de Estanterink (480x800, escala de grises).
-
-Son esquemas de acomodo para el GDD, no capturas de la app.
-Uso: python3 tools/make_bocetos.py  (desde la carpeta gdd/)
+"""Bocetos anotados Estanterink 480x800. Esquemas GDD, no capturas.
+Regla visual: libro completo, nombre debajo y repisa DEBAJO del nombre;
+la repisa nunca cruza ni corta una portada.
+Uso: python3 tools/make_bocetos.py
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+import textwrap
 
 OUT = Path(__file__).resolve().parent.parent / "bocetos"
 W, H = 480, 800
-INK, PAPER, GRAY, LIGHT = 0, 255, 110, 225
+INK, PAPER, GRAY, LIGHT, MID = 0, 255, 105, 232, 190
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SERIF_B = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
+def F(p, s): return ImageFont.truetype(p, s)
+def text(d, xy, s, size=15, bold=False, fill=INK, anchor="la", serif=False):
+    d.text(xy, s, font=F(SERIF_B if serif else (SANS_B if bold else SANS), size),
+           fill=fill, anchor=anchor, align="center" if anchor[0]=="m" else "left")
 
-def font(path, size):
-    return ImageFont.truetype(path, size)
+def badge(d, x, y, n):
+    d.ellipse([x-13, y-13, x+13, y+13], fill=INK)
+    text(d, (x, y), str(n), 14, True, PAPER, "mm")
 
+def dashed(d, box):
+    x0,y0,x1,y1 = box
+    for x in range(x0, x1, 12):
+        d.line([x,y0,min(x+6,x1),y0], fill=GRAY, width=2)
+        d.line([x,y1,min(x+6,x1),y1], fill=GRAY, width=2)
+    for y in range(y0, y1, 12):
+        d.line([x0,y,x0,min(y+6,y1)], fill=GRAY, width=2)
+        d.line([x1,y,x1,min(y+6,y1)], fill=GRAY, width=2)
 
 def canvas(title, subtitle):
-    img = Image.new("L", (W, H), PAPER)
-    d = ImageDraw.Draw(img)
-    d.rectangle([8, 8, W - 9, H - 9], outline=INK, width=3)
-    # Lomos sobre repisa: identidad de la app
-    x = 150
-    for w, h, fill in [(26, 52, PAPER), (20, 64, INK), (24, 44, LIGHT),
-                       (28, 58, PAPER), (20, 48, GRAY), (24, 62, PAPER)]:
-        d.rectangle([x, 86 - h, x + w, 86], outline=INK, width=2, fill=fill)
-        x += w + 6
-    d.line([132, 88, 352, 88], fill=INK, width=5)
-    d.text((W // 2, 112), title, font=font(SERIF_B, 30), fill=INK, anchor="ma")
-    d.text((W // 2, 150), subtitle, font=font(SANS, 15), fill=GRAY, anchor="ma")
+    img = Image.new("L", (W,H), PAPER); d = ImageDraw.Draw(img)
+    d.rectangle([8,8,W-9,H-9], outline=INK, width=3)
+    text(d, (26,22), title, 27, True, INK, "la", serif=True)
+    text(d, (26,56), subtitle, 13, False, GRAY)
     return img, d
 
+def header_status(d, n=1):
+    # Cabecera: reloj 12/24, batería, inicio y ajustes, símbolo + nombre
+    dashed(d, [248,18,456,76]); badge(d, 248,18,n)
+    text(d, (262,26), "1:20 p.m.", 14, True)
+    text(d, (262,48), "12 / 24 h", 11, False, GRAY)
+    d.rectangle([338,28,368,46], outline=INK, width=2)
+    d.rectangle([341,31,360,43], fill=INK); d.rectangle([368,33,372,41], fill=INK)
+    text(d, (355,50), "82 %", 11, True, INK, "ma")
+    text(d, (394,24), "⌂", 22, True, INK, "ma"); text(d,(394,50),"Inicio",10,False,INK,"ma")
+    text(d, (432,24), "⚙", 20, True, INK, "ma"); text(d,(432,50),"Ajustes",10,False,INK,"ma")
 
-def zone(d, box, label, n=None, fill=None):
-    x0, y0, x1, y1 = box
-    if fill is not None:
-        d.rectangle(box, fill=fill)
-    # Borde punteado = zona propuesta, no elemento final
-    step = 10
-    for x in range(x0, x1, step):
-        d.line([x, y0, min(x + 5, x1), y0], fill=INK, width=2)
-        d.line([x, y1, min(x + 5, x1), y1], fill=INK, width=2)
-    for y in range(y0, y1, step):
-        d.line([x0, y, x0, min(y + 5, y1)], fill=INK, width=2)
-        d.line([x1, y, x1, min(y + 5, y1)], fill=INK, width=2)
-    if label:
-        d.text(((x0 + x1) // 2, (y0 + y1) // 2), label,
-               font=font(SANS, 15), fill=INK, anchor="mm", align="center")
-    if n is not None:
-        cx, cy, r = x0 + 14, y0 + 14, 12
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=INK)
-        d.text((cx, cy), str(n), font=font(SANS_B, 14), fill=PAPER, anchor="mm")
+def bottom_bar(d, active=None, n=None):
+    # Solo borde superior, 4 opciones con símbolo y nombre
+    y=724
+    d.line([18,y,W-18,y], fill=INK, width=3)
+    if n: badge(d, 24, y, n)
+    items=[("▦","Biblioteca"),("▤","Apps"),("▭","Archivos"),("✕","Salir")]
+    for i,(sym,name) in enumerate(items):
+        cx=72+i*112
+        text(d,(cx,y+10),sym,24,True,INK,"ma")
+        text(d,(cx,y+42),name,14,i==active,INK,"ma")
+        if i==active: d.line([cx-34,y+66,cx+34,y+66],fill=INK,width=4)
 
+def shelf(d, x0, x1, y):
+    # Repisa con ménsulas, siempre debajo de portadas y nombres
+    d.line([x0,y,x1,y], fill=INK, width=6)
+    d.polygon([(x0+10,y+3),(x0+30,y+3),(x0+10,y+20)], fill=INK)
+    d.polygon([(x1-10,y+3),(x1-30,y+3),(x1-10,y+20)], fill=INK)
 
-def bottom_bar(d, active):
-    d.line([24, 716, W - 24, 716], fill=INK, width=2)
-    items = ["⌂\nInicio", "▦\nBiblioteca", "▤\nApps", "⚙\nAjustes", "✕\nSalir"]
-    for i, label in enumerate(items):
-        cx = 56 + i * 92
-        f = font(SANS_B if i == active else SANS, 14)
-        d.multiline_text((cx, 726), label, font=f, fill=INK, anchor="ma", align="center")
-        if i == active:
-            d.line([cx - 26, 780, cx + 26, 780], fill=INK, width=4)
+def book(d, x, y, w, h, title, meta, fill=PAPER):
+    """Portada completa; título/meta debajo. Devuelve y tras el texto."""
+    d.rectangle([x,y,x+w,y+h], outline=INK, width=3, fill=fill)
+    d.line([x+10,y+8,x+10,y+h-8], fill=GRAY, width=2)  # lomo
+    # motivo simple de portada, sin cruzar bordes
+    d.ellipse([x+w//2-18,y+22,x+w//2+18,y+58], outline=GRAY, width=2)
+    d.line([x+22,y+h-24,x+w-16,y+h-24], fill=GRAY, width=2)
+    lines=[]
+    for part in title.split("\n"): lines += textwrap.wrap(part, width=15) or [""]
+    ty=y+h+7
+    for ln in lines[:2]:
+        text(d,(x+w//2,ty),ln,13,True,INK,"ma"); ty+=16
+    text(d,(x+w//2,ty),meta,12,False,GRAY,"ma"); ty+=16
+    return ty
 
-
-def cover(d, box, label):
-    zone(d, box, "")
-    x0, y0, x1, y1 = box
-    d.line([x0, y0, x1, y1], fill=GRAY, width=1)
-    d.line([x1, y0, x0, y1], fill=GRAY, width=1)
-    d.text(((x0 + x1) // 2, y1 + 6), label, font=font(SANS, 13),
-           fill=INK, anchor="ma", align="center")
-
+def app_icon(d, cx, y, name, kind):
+    x0,y0,x1,y1=cx-34,y,cx+34,y+58
+    d.rectangle([x0,y0,x1,y1], outline=INK, width=3, fill=PAPER)
+    if kind=="cloud":
+        d.arc([cx-22,y+16,cx+2,y+42],180,360,fill=INK,width=3)
+        d.arc([cx-4,y+10,cx+24,y+42],180,360,fill=INK,width=3)
+        d.line([cx-22,y+40,cx+24,y+40],fill=INK,width=3)
+        d.line([cx,y+28,cx,y+48],fill=INK,width=3)
+    elif kind=="chess":
+        for r in range(3):
+            for c in range(3):
+                if (r+c)%2==0: d.rectangle([cx-24+c*16,y+7+r*16,cx-8+c*16,y+23+r*16],fill=INK)
+    elif kind=="mine":
+        for r in range(3):
+            for c in range(3): d.rectangle([cx-24+c*16,y+7+r*16,cx-8+c*16,y+23+r*16],outline=INK,width=2)
+        text(d,(cx,y+29),"✹",20,True,INK,"mm")
+    elif kind=="dots":
+        for r in range(3):
+            for c in range(3): d.ellipse([cx-22+c*20,y+10+r*18,cx-16+c*20,y+16+r*18],fill=INK)
+    else:
+        text(d,(cx,y+29),kind,24,True,INK,"mm")
+    # nombre completo en dos líneas si hace falta, sin truncar
+    lines=textwrap.wrap(name,width=14)
+    ty=y+64
+    for ln in lines[:2]: text(d,(cx,ty),ln,10 if len(ln)>11 else 12,False,INK,"ma"); ty+=15
+    return ty
 
 def inicio():
-    img, d = canvas("Estanterink", "Boceto 1 · Pantalla de inicio / escritorio")
-    zone(d, [28, 186, 452, 392], "", 1)
-    cover(d, [48, 206, 168, 352], "Portada actual")
-    d.text((196, 220), "Título del libro", font=font(SERIF_B, 22), fill=INK)
-    d.text((196, 256), "Autor", font=font(SANS, 16), fill=GRAY)
-    d.rectangle([196, 300, 424, 316], outline=INK, width=2)
-    d.rectangle([196, 300, 330, 316], fill=INK)
-    d.text((196, 326), "Progreso · Continuar →", font=font(SANS_B, 16), fill=INK)
-    d.ellipse([28,402,52,426], fill=INK); d.text((40,414),"2",font=font(SANS_B,14),fill=PAPER,anchor="mm")
-    d.text((60, 404), "En curso", font=font(SERIF_B, 20), fill=INK)
-    for i in range(3):
-        x = 36 + i * 146
-        cover(d, [x, 444, x + 116, 584], f"Libro {i + 1}\n% leído")
-    zone(d, [28, 628, 452, 700], "Apps recientes: icono + nombre", 3)
-    bottom_bar(d, 0)
-    img.save(OUT / "01-inicio.png")
-
+    img,d=canvas("Estanterink","Boceto 1 · Inicio / escritorio")
+    header_status(d,1)
+    # Libro actual grande
+    dashed(d,[24,90,456,302]); badge(d,24,90,2)
+    text(d,(40,100),"Seguir leyendo",19,True,INK,"la",serif=True)
+    book(d,42,130,104,142,"","")
+    text(d,(166,132),"Antes de que se\nenfríe el café",21,True,INK,"la",serif=True)
+    text(d,(166,190),"Toshikazu Kawaguchi",15,False,GRAY)
+    d.rectangle([166,222,432,238],outline=INK,width=2)
+    d.rectangle([166,222,190,238],fill=INK)
+    text(d,(166,246),"1 % leído · EPUB",14,True)
+    text(d,(166,270),"Continuar  →",16,True)
+    # Biblioteca como repisa: libros completos, nombres, repisa debajo
+    text(d,(44,316),"Biblioteca",20,True,INK,"la",serif=True)
+    text(d,(454,320),"Ver todo ›",14,True,INK,"ra"); badge(d,24,316,3)
+    ends=[]
+    for i,(t,m,f) in enumerate([("Volumen 1","0 %",LIGHT),("Clave de\nCloudConvert","0 %",PAPER),("Destino","Terminado ✓",MID)]):
+        ends.append(book(d,38+i*148,348,116,126,t,m,f))
+    shelf(d,24,456,max(ends)+8)
+    # Apps recientes
+    text(d,(44,566),"Apps recientes",19,True,INK,"la",serif=True); badge(d,24,566,4)
+    for i,(name,kind) in enumerate([("Dropboxink","cloud"),("Damas y Ajedrez","chess"),("Buscaminasink","mine"),("Timbirichink","dots")]):
+        app_icon(d,70+i*114,596,name,kind)
+    bottom_bar(d,None,5)
+    img.save(OUT/"01-inicio.png")
 
 def biblioteca():
-    img, d = canvas("Biblioteca", "Boceto 2 · Todos los libros")
-    zone(d, [28, 186, 292, 230], "Buscar / filtrar", 1)
-    zone(d, [308, 186, 452, 230], "Ordenar ▾", 2)
-    for row in range(2):
-        for col in range(3):
-            x, y = 36 + col * 146, 262 + row * 216
-            cover(d, [x, y, x + 116, y + 150], "Título\nAutor")
-    d.text((W // 2, 682), "‹  Página 1 de N  ›", font=font(SANS_B, 16),
-           fill=INK, anchor="ma")
-    bottom_bar(d, 1)
-    img.save(OUT / "02-biblioteca.png")
-
+    img,d=canvas("Biblioteca","Boceto 2 · Repisa y filtros")
+    header_status(d,1)
+    # Filtros
+    dashed(d,[24,90,456,142]); badge(d,24,90,2)
+    text(d,(36,98),"Filtrar por:",13,True,GRAY)
+    for i,name in enumerate(["Estado","Fecha","Tipo","Autor"]):
+        x=118+i*84; d.rounded_rectangle([x,96,x+74,130],radius=8,outline=INK,width=2,fill=LIGHT if i==0 else PAPER)
+        text(d,(x+37,105),name,13,i==0,INK,"ma")
+    # Buscar + orden + vista
+    dashed(d,[24,154,272,204]); badge(d,24,154,3)
+    text(d,(40,166),"⌕  Buscar por título",15,False,GRAY)
+    dashed(d,[284,154,456,204]); badge(d,284,154,4)
+    text(d,(370,160),"Orden: Reciente ▾",14,True,INK,"ma")
+    text(d,(370,182),"▦ Cuadrícula · ☰ Lista",12,False,GRAY,"ma")
+    # Dos filas de 3, repisa bajo nombres de cada fila
+    badge(d,24,220,5)
+    rows=[[("Antes de que se\nenfríe el café","1 %",PAPER),("Volumen 1","0 %",LIGHT),("Destino","Terminado ✓",MID)],
+          [("La sombra\ndel viento","Sin empezar",PAPER),("Jurassic Park","En curso",LIGHT),("Scott Pilgrim 4","En curso",PAPER)]]
+    y=222
+    for row in rows:
+        ends=[book(d,38+i*148,y,116,118,t,m,f) for i,(t,m,f) in enumerate(row)]
+        sy=max(ends)+7; shelf(d,24,456,sy); y=sy+30
+    badge(d,132,690,6); text(d,(W//2,682),"‹   Página 1 de 4   ›",16,True,INK,"ma")
+    bottom_bar(d,0,7)
+    img.save(OUT/"02-biblioteca.png")
 
 def apps():
-    img, d = canvas("Apps", "Boceto 3 · Lanzador")
-    d.text((28, 192), "Recientes", font=font(SERIF_B, 20), fill=INK)
-    for i in range(4):
-        x = 36 + i * 110
-        zone(d, [x, 228, x + 84, 312], "icono", 1 if i == 0 else None)
-        d.text((x + 42, 318), "Nombre", font=font(SANS, 13), fill=INK, anchor="ma")
-    d.text((28, 368), "Todas", font=font(SERIF_B, 20), fill=INK)
-    for row in range(2):
-        for col in range(4):
-            x, y = 36 + col * 110, 404 + row * 142
-            zone(d, [x, y, x + 84, y + 84], "icono")
-            d.text((x + 42, y + 90), "Nombre", font=font(SANS, 13),
-                   fill=INK, anchor="ma")
-    bottom_bar(d, 2)
-    img.save(OUT / "03-apps.png")
-
+    img,d=canvas("Apps","Boceto 3 · Lanzador")
+    header_status(d,1)
+    text(d,(44,96),"Fijadas",20,True,INK,"la",serif=True)
+    text(d,(454,100),"Máximo 2",13,False,GRAY,"ra"); badge(d,24,96,2)
+    app_icon(d,92,128,"Dropboxink","cloud"); app_icon(d,228,128,"Buscaminasink","mine")
+    dashed(d,[310,128,442,216]); text(d,(376,158),"＋\nFijar otra",14,False,GRAY,"ma")
+    text(d,(44,238),"Recientes",20,True,INK,"la",serif=True)
+    text(d,(454,242),"Máximo 4",13,False,GRAY,"ra"); badge(d,24,238,3)
+    for i,(name,kind) in enumerate([("Damas y Ajedrez","chess"),("Timbirichink","dots"),("Dropboxink","cloud"),("Buscaminasink","mine")]):
+        app_icon(d,70+i*114,270,name,kind)
+    text(d,(44,388),"Todas",20,True,INK,"la",serif=True); badge(d,24,388,4)
+    names=[("Dropboxink","cloud"),("Damas y Ajedrez","chess"),("Buscaminasink","mine"),("Timbirichink","dots"),
+           ("Estanterink","⌂"),("Reloj","◷"),("Notas","✎"),("Ajustes","⚙")]
+    for idx,(name,kind) in enumerate(names):
+        app_icon(d,70+(idx%4)*114,420+(idx//4)*132,name,kind)
+    bottom_bar(d,1,5)
+    img.save(OUT/"03-apps.png")
 
 def ajustes():
-    img, d = canvas("Ajustes", "Boceto 4 · Inicio predefinido y salida")
-    zone(d, [28, 190, 452, 246], "Idioma:  ES  |  EN", 1)
-    zone(d, [28, 262, 452, 318], "Tema: Auto · Claro · Oscuro", 2)
-    zone(d, [28, 348, 452, 430],
-         "Ponerme como pantalla\nde inicio", 3, fill=LIGHT)
-    zone(d, [28, 446, 452, 540],
-         "Aviso: abrirá al encender\ny al salir del lector.\nConfirmar / Cancelar", 4)
-    zone(d, [28, 556, 452, 638],
-         "Quitarme de inicio\n(siempre visible)", 5)
-    d.text((W // 2, 662), "Versión · Ayuda", font=font(SANS, 15),
-           fill=GRAY, anchor="ma")
-    bottom_bar(d, 3)
-    img.save(OUT / "04-ajustes-inicio.png")
+    img,d=canvas("Ajustes","Boceto 4 · Inicio visible")
+    header_status(d,1)
+    rows=[("Idioma","Español  |  English",2),("Tema","Auto · Claro · Oscuro",3),
+          ("Reloj","12 horas  |  24 horas",4)]
+    y=96
+    for title,val,n in rows:
+        dashed(d,[24,y,456,y+62]); badge(d,24,y,n)
+        text(d,(44,y+10),title,17,True,INK,"la",serif=True)
+        text(d,(44,y+34),val,14,False,GRAY); y+=76
+    dashed(d,[24,y,456,y+86]); badge(d,24,y,5)
+    d.rectangle([25,y+1,455,y+85],fill=LIGHT)
+    text(d,(W//2,y+14),"⌂  Ponerme como pantalla de inicio",17,True,INK,"ma")
+    text(d,(W//2,y+44),"Abrirá al encender y al volver del lector",13,False,GRAY,"ma")
+    text(d,(W//2,y+64),"Confirmar  ·  Cancelar",14,True,INK,"ma"); y+=102
+    dashed(d,[24,y,456,y+76]); badge(d,24,y,6)
+    text(d,(W//2,y+14),"Quitarme de inicio",18,True,INK,"ma")
+    text(d,(W//2,y+44),"Siempre visible, nunca en un menú oculto",13,False,GRAY,"ma"); y+=92
+    text(d,(W//2,y+8),"? Ayuda    ·    Versión 1.0.0",14,False,GRAY,"ma")
+    bottom_bar(d,None,7)
+    img.save(OUT/"04-ajustes-inicio.png")
 
-
-if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    inicio(); biblioteca(); apps(); ajustes()
-    print("Bocetos en", OUT)
+if __name__=="__main__":
+    OUT.mkdir(parents=True,exist_ok=True)
+    inicio(); biblioteca(); apps(); ajustes(); print("Bocetos en",OUT)
