@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Bocetos anotados Estanterink 480x800. Esquemas GDD, no capturas.
+"""Bocetos anotados 480x800. Esquemas GDD, no capturas.
+Logo: libro horizontal de base, 3 libros encima y 1 diagonal apoyado.
+Arriba va el logo, sin nombre de la app en pantalla.
 Regla visual: libro completo, nombre debajo y repisa DEBAJO del nombre;
-la repisa nunca cruza ni corta una portada.
+la etiqueta de la segunda repisa va ARRIBA de esa repisa.
+La repisa nunca cruza ni corta una portada.
 Uso: python3 tools/make_bocetos.py
 """
 from pathlib import Path
@@ -33,23 +36,51 @@ def dashed(d, box):
         d.line([x0,y,x0,min(y+6,y1)], fill=GRAY, width=2)
         d.line([x1,y,x1,min(y+6,y1)], fill=GRAY, width=2)
 
+def draw_logo(d, x, y, w=120, h=80):
+    """Libro horizontal de base + 3 libros encima + 1 diagonal apoyado.
+    Coordenadas de diseño 120x80 escaladas a w x h; legible en chiquito."""
+    def P(px, py): return (x + px*w/120, y + py*h/80)
+    def rect(x0,y0,x1,y1,**kw): d.rectangle([P(x0,y0),P(x1,y1)],**kw)
+    lw=max(2,int(w/40))
+    # 3 libros verticales sobre la base (bottom y=58)
+    for (x0,x1,top,fill) in [(14,34,18,PAPER),(38,60,10,LIGHT),(64,84,22,PAPER)]:
+        rect(x0,top,x1,58,outline=INK,width=lw,fill=fill)
+        d.line([P(x0+5,top+6),P(x1-5,top+6)],fill=GRAY,width=max(1,lw-1))
+    # libro diagonal apoyado a la derecha, inclinado ~18 grados
+    d.polygon([P(88,58),P(104,14),P(118,20),P(102,58)],outline=INK,width=lw,fill=MID)
+    d.line([P(96,52),P(108,22)],fill=PAPER,width=max(1,lw-1))
+    # libro horizontal de base
+    rect(6,58,114,74,outline=INK,width=lw,fill=PAPER)
+    d.line([P(12,66),P(108,66)],fill=GRAY,width=max(1,lw-1))
+    d.line([P(6,58),P(114,58)],fill=INK,width=lw+1)
+
+def logo_file():
+    img=Image.new("L",(512,512),PAPER); d=ImageDraw.Draw(img)
+    draw_logo(d,56,116,400,267)
+    # vista en chiquito, como se verá en la cabecera
+    draw_logo(d,196,420,120,80)
+    img.save(OUT/"00-logo.png")
+
 def canvas(title, subtitle):
+    # Arriba el logo; el nombre de la app no aparece en ninguna pantalla.
     img = Image.new("L", (W,H), PAPER); d = ImageDraw.Draw(img)
     d.rectangle([8,8,W-9,H-9], outline=INK, width=3)
-    text(d, (26,22), title, 27, True, INK, "la", serif=True)
-    text(d, (26,56), subtitle, 13, False, GRAY)
+    draw_logo(d, 22, 16, 96, 64)
+    if title:
+        text(d, (126,24), title, 22, True, INK, "la", serif=True)
+    text(d, (126,54), subtitle, 12, False, GRAY)
     return img, d
 
 def header_status(d, n=1):
     # Cabecera: reloj 12/24, batería, inicio y ajustes, símbolo + nombre
-    dashed(d, [248,18,456,76]); badge(d, 248,18,n)
-    text(d, (262,26), "1:20 p.m.", 14, True)
-    text(d, (262,48), "12 / 24 h", 11, False, GRAY)
-    d.rectangle([338,28,368,46], outline=INK, width=2)
-    d.rectangle([341,31,360,43], fill=INK); d.rectangle([368,33,372,41], fill=INK)
-    text(d, (355,50), "82 %", 11, True, INK, "ma")
-    text(d, (394,24), "⌂", 22, True, INK, "ma"); text(d,(394,50),"Inicio",10,False,INK,"ma")
-    text(d, (432,24), "⚙", 20, True, INK, "ma"); text(d,(432,50),"Ajustes",10,False,INK,"ma")
+    dashed(d, [282,18,456,76]); badge(d, 282,18,n)
+    text(d, (294,26), "1:20 p.m.", 13, True)
+    text(d, (294,48), "12 / 24 h", 10, False, GRAY)
+    d.rectangle([362,28,388,44], outline=INK, width=2)
+    d.rectangle([365,31,381,41], fill=INK); d.rectangle([388,32,392,40], fill=INK)
+    text(d, (377,48), "82 %", 10, True, INK, "ma")
+    text(d, (412,24), "⌂", 20, True, INK, "ma"); text(d,(412,50),"Inicio",9,False,INK,"ma")
+    text(d, (438,24), "⚙", 18, True, INK, "ma"); text(d,(438,50),"Ajustes",9,False,INK,"ma")
 
 def bottom_bar(d, active=None, n=None):
     # Solo borde superior, 4 opciones con símbolo y nombre
@@ -103,6 +134,8 @@ def app_icon(d, cx, y, name, kind):
     elif kind=="dots":
         for r in range(3):
             for c in range(3): d.ellipse([cx-22+c*20,y+10+r*18,cx-16+c*20,y+16+r*18],fill=INK)
+    elif kind=="logo":
+        draw_logo(d,cx-28,y+8,56,38)
     else:
         text(d,(cx,y+29),kind,24,True,INK,"mm")
     # nombre completo en dos líneas si hace falta, sin truncar
@@ -112,7 +145,7 @@ def app_icon(d, cx, y, name, kind):
     return ty
 
 def inicio():
-    img,d=canvas("Estanterink","Boceto 1 · Inicio / escritorio")
+    img,d=canvas("","Boceto 1 · Inicio")
     header_status(d,1)
     # Libro actual grande
     dashed(d,[24,90,456,302]); badge(d,24,90,2)
@@ -139,7 +172,7 @@ def inicio():
     img.save(OUT/"01-inicio.png")
 
 def biblioteca():
-    img,d=canvas("Biblioteca","Boceto 2 · Repisa y filtros")
+    img,d=canvas("Biblioteca","Boceto 2 · Filtros")
     header_status(d,1)
     # Filtros
     dashed(d,[24,90,456,142]); badge(d,24,90,2)
@@ -153,14 +186,16 @@ def biblioteca():
     dashed(d,[284,154,456,204]); badge(d,284,154,4)
     text(d,(370,160),"Orden: Reciente ▾",14,True,INK,"ma")
     text(d,(370,182),"▦ Cuadrícula · ☰ Lista",12,False,GRAY,"ma")
-    # Dos filas de 3, repisa bajo nombres de cada fila
+    # Dos repisas de 3. La etiqueta de cada repisa va ARRIBA de sus libros
+    # (en especial la segunda), nunca debajo de la repisa.
     badge(d,24,220,5)
-    rows=[[("Antes de que se\nenfríe el café","1 %",PAPER),("Volumen 1","0 %",LIGHT),("Destino","Terminado ✓",MID)],
-          [("La sombra\ndel viento","Sin empezar",PAPER),("Jurassic Park","En curso",LIGHT),("Scott Pilgrim 4","En curso",PAPER)]]
-    y=222
-    for row in rows:
-        ends=[book(d,38+i*148,y,116,118,t,m,f) for i,(t,m,f) in enumerate(row)]
-        sy=max(ends)+7; shelf(d,24,456,sy); y=sy+30
+    shelves=[("En curso",[("Antes de que se\nenfríe el café","1 %",PAPER),("Volumen 1","0 %",LIGHT),("Destino","Terminado ✓",MID)]),
+             ("También en tu biblioteca",[("La sombra\ndel viento","Sin empezar",PAPER),("Jurassic Park","En curso",LIGHT),("Scott Pilgrim 4","En curso",PAPER)])]
+    y=216
+    for label,row in shelves:
+        text(d,(40,y),label,17,True,INK,"la",serif=True); y+=26
+        ends=[book(d,38+i*148,y,116,104,t,m,f) for i,(t,m,f) in enumerate(row)]
+        sy=max(ends)+7; shelf(d,24,456,sy); y=sy+28
     badge(d,132,690,6); text(d,(W//2,682),"‹   Página 1 de 4   ›",16,True,INK,"ma")
     bottom_bar(d,0,7)
     img.save(OUT/"02-biblioteca.png")
@@ -178,14 +213,14 @@ def apps():
         app_icon(d,70+i*114,270,name,kind)
     text(d,(44,388),"Todas",20,True,INK,"la",serif=True); badge(d,24,388,4)
     names=[("Dropboxink","cloud"),("Damas y Ajedrez","chess"),("Buscaminasink","mine"),("Timbirichink","dots"),
-           ("Estanterink","⌂"),("Reloj","◷"),("Notas","✎"),("Ajustes","⚙")]
+           ("Esta app","logo"),("Reloj","◷"),("Notas","✎"),("Ajustes","⚙")]
     for idx,(name,kind) in enumerate(names):
         app_icon(d,70+(idx%4)*114,420+(idx//4)*132,name,kind)
     bottom_bar(d,1,5)
     img.save(OUT/"03-apps.png")
 
 def ajustes():
-    img,d=canvas("Ajustes","Boceto 4 · Inicio visible")
+    img,d=canvas("Ajustes","Boceto 4 · Inicio")
     header_status(d,1)
     rows=[("Idioma","Español  |  English",2),("Tema","Auto · Claro · Oscuro",3),
           ("Reloj","12 horas  |  24 horas",4)]
@@ -208,4 +243,4 @@ def ajustes():
 
 if __name__=="__main__":
     OUT.mkdir(parents=True,exist_ok=True)
-    inicio(); biblioteca(); apps(); ajustes(); print("Bocetos en",OUT)
+    logo_file(); inicio(); biblioteca(); apps(); ajustes(); print("Bocetos en",OUT)
