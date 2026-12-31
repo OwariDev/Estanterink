@@ -1,8 +1,65 @@
-# Estanterink
+# Estanterink — GDD / Documento de diseño
 
-![Logo](bocetos/00-logo.png)
+![Logo de Estanterink](bocetos/00-logo.png)
 
-> **Estado:** En desarrollo.
+> **Estado:** v1.3.0, candidata a primera versión estable,
+> pendiente de la luz verde de Owari en hardware.
+> A Git solo se sube cuando Owari dé esa luz verde.
+> Después sigue la versión con más ajustes y personalizable.
+>
+> Este archivo es el `README.md` del repo a propósito: GitHub lo muestra
+> en la portada, con las imágenes ya renderizadas.
+
+---
+
+## Cómo se escribe este documento (ejemplo de formato)
+
+Esto es Markdown: texto plano con marcas ligeras. Al verlo en GitHub o
+en la vista previa de VS Code se convierte en documento con títulos,
+listas, tablas e imágenes.
+
+| Quieres… | Escribes… |
+|---|---|
+| Título grande | `# Título` |
+| Sección | `## Sección` |
+| Subsección | `### Subsección` |
+| **Negrita** | `**texto**` |
+| *Cursiva* | `*texto*` |
+| Lista | `- elemento` (una línea por elemento) |
+| Casilla por hacer | `- [ ] pendiente` |
+| Casilla hecha | `- [x] hecho` |
+| Código o nombre técnico | `` `ctx.reader` `` |
+| Cita o aviso | `> texto del aviso` |
+
+### Cómo se ponen las imágenes
+
+La imagen vive en la carpeta `bocetos/` y se referencia con una ruta
+relativa desde este archivo:
+
+```markdown
+![Descripción corta de la imagen](bocetos/01-inicio.png)
+```
+
+- Para agregar un boceto propio: guardarlo en `bocetos/` con un nombre
+  sin espacios ni acentos (ej. `bocetos/05-mi-idea.jpg`) y agregar la
+  línea de arriba donde deba aparecer.
+- Numerar los archivos (`01-`, `02-`…) mantiene el orden en la carpeta.
+- Los bocetos de este documento se regeneran con
+  `python3 tools/make_bocetos.py`. Son esquemas de acomodo, no capturas.
+
+### Cómo editarlo
+
+**En GitHub web:** abrir el repo, entrar a este `README.md`, pulsar el
+lápiz ✏️, escribir, revisar con **Preview** y guardar con un mensaje
+corto. Para un boceto nuevo: carpeta `bocetos/` →
+**Add file → Upload files**.
+
+**En VS Code:** editar el archivo y pulsar `Ctrl+Shift+V` para la vista
+previa; las imágenes de `bocetos/` se ven ahí mismo. Guardar y subir
+con *commit* + *push*.
+
+> Regla de la casa: si una decisión cambia el acomodo, se actualiza
+> también el boceto. Texto y dibujo cuentan lo mismo.
 
 ---
 
@@ -11,14 +68,15 @@
 - **Nombre de la app:** Estanterink
 - **Repo/paquete:** `OwariDev/Estanterink`, `estanterink.xtapp`
 - **app_id:** `estanterink`
-- **Versión objetivo:** v1.0.0
+- **Versión:** v1.3.0, candidata a primera estable
+- **Autor en GitHub:** OwariDev / Owari
 - **Familia:** Dropboxink, Buscaminasink, Timbirichink, Damas y Ajedrez
 
 ## 2. Idea en una frase
 
-«Estantería basada en bookshelf para la X4 Pro: libro actual con portada y
-progreso, libros en curso, biblioteca completa, lanzador de apps, apps recientes, apps fijadas y acceso a carpetas
-con opción de quedar como pantalla de inicio del lector.»
+«Estantería tipo KOReader para la X4 Pro: libro actual con portada y
+progreso, biblioteca completa en repisas y lanzador de apps, con
+opción de quedar como pantalla de inicio del lector.»
 
 ## 3. Público y plataforma
 
@@ -27,10 +85,10 @@ con opción de quedar como pantalla de inicio del lector.»
 - **Idiomas:** ES / EN, bilingüe completo.
 - **Dispositivo:** XTEINK X4 Pro, firmware stock Licorice, vertical.
 - **API mínima:** 2.34 (permisos `reader`, `apps`, `folders`,
-  `"home": true`). Probada en el lector de OwariDev: **API 2.47**.
-- **Red:** ninguna. Sin necesidad de permisos `net`; todo es local.
+  `"home": true`). Probada en el lector de Owari: **API 2.47**.
+- **Red:** ninguna. Sin permiso `net`; todo es local.
 
-### Lo que la sonda ya comprobó en hardware (2026-12-30)
+### Lo que la sonda comprobó en hardware (2026-12-30)
 
 | Comprobación | Resultado |
 |---|---|
@@ -45,132 +103,192 @@ con opción de quedar como pantalla de inicio del lector.»
 | Ponerse / quitarse de inicio | sí / sí |
 | Carpetas Public / Downloads | sí / sí |
 
+> Nota: aunque las carpetas responden, la vista **Archivos se quitó**:
+> en hardware salía vacía por los límites de la API (la app no ve la
+> microSD libremente). Tampoco hay botón **Salir**: no servía.
+
 ## 4. Pantallas
+
+### Cabecera y navegación (todas las pantallas)
+
+- **Sin marcos:** ni marco exterior ni marcos que limiten las
+  secciones. El contenido ocupa bien el espacio, con márgenes
+  mínimos seguros.
+- **Izquierda:** hora, fecha y batería con %.
+  En **Inicio el reloj va grande**, protagonista y fácil de ver,
+  ocupando bien su espacio.
+- **Centro:** el **símbolo grande de la sección** donde estás, en
+  lugar de un texto chiquito: logo de la app en Inicio, repisa en
+  Biblioteca, cuadrícula en Apps y engrane en Ajustes.
+  En ningún lado dice el nombre de la app, para no saturar.
+- **Derecha:** engrane grande de Ajustes, solo icono, sin texto.
+  En Ajustes no se duplica: el engrane central ya es el símbolo.
+  No hay botón de casa arriba.
+- **Barra inferior:** siempre **dos botones solo icono, sin texto**,
+  los de las otras secciones:
+
+  | Estás en | Barra inferior |
+  |---|---|
+  | Inicio | Biblioteca · Apps |
+  | Biblioteca | Apps · Inicio |
+  | Apps | Biblioteca · Inicio |
+  | Ajustes | Apps · Inicio |
 
 ### 4.1 Inicio (escritorio)
 
-![Boceto de la pantalla de inicio: libro actual, en curso, apps recientes y barra inferior](bocetos/01-inicio.png)
+![Boceto de Inicio v1.3.0: reloj grande, logo, seguir leyendo, repisa y dos botones](bocetos/01-inicio.png)
 
-0. **Cabecera** Reloj personalizable en formato 12 o 24 hrs, bateria con el porcentaje, botones de inicio ▪︎ ajustes ⚙.
-1. **Libro actual** grande: portada, título, autor, barra de progreso
-   y acción de continuar. Un toque abre el libro donde iba.
-2. **Biblioteca:** repisa con los demás libros, portada y filtros.
-3. **Apps recientes:** icono + nombre, un toque las abre.
-4. **Barra inferior** solo borde superior:  Biblioteca · Apps · Archivos · Salir.
+1. **Seguir leyendo:** libro actual grande, portada, título, autor,
+   barra de progreso, % y **Continuar**. Un toque abre donde iba.
+2. **Biblioteca:** repisa de 3 libros completos, con título y
+   %/estado **dentro de la portada**; la repisa queda limpia justo
+   bajo los libros, sin texto entre libro y repisa y sin cortarlos.
+   «Ver todo ›» lleva a Biblioteca.
+3. **Apps recientes:** máximo 4, icono + nombre principal.
+4. **Barra inferior:** Biblioteca · Apps. Sin Salir ni Archivos.
 
 ### 4.2 Biblioteca
 
-![Boceto de la biblioteca: filtro, orden, cuadrícula de portadas y paginación](bocetos/02-biblioteca.png)
+![Boceto de Biblioteca v1.3.0: filtros, búsqueda, dos repisas y paginador](bocetos/02-biblioteca.png)
 
-1. **Buscar / filtrar** la biblioteca se filtra por estado (en curso / sin empezar / terminado), fecha de añadido, tipo de archivo, autor;
-Se busca por nombre de titulo.
-2. **Ordenar:** menú desplegable. orden por defecto: reciente.
-3. **Cuadrícula de portadas** con título y autor debajo.
-   Portadas grandes 3 por fila o lista con portada chica, se puede cambiar entre ambas.
-4. **Paginación** con flechas y «Página 1 de N». Nada avanza solo.
+1. **Filtrar por** Estado / Fecha / Tipo / Autor; el valor rota al tocar.
+2. **Buscar por título** con el teclado del sistema.
+3. **Orden** desplegable, por defecto **Reciente**
+   (también Título, Autor, Progreso, Fecha).
+4. **Cuadrícula** de portadas 3 por fila en dos repisas, o **lista**.
+   La etiqueta de cada repisa va **arriba** de sus libros, en
+   especial la de la segunda, para que no se vea rara.
+   Título y %/estado dentro de la portada.
+5. **Paginador** bien abajo, solo flechas y sin texto
+   «Anterior/Siguiente»: `‹  Página X de Y  ›`.
+   Si hay **más de 2 páginas** aparecen `«` y `»` para ir a la
+   primera o a la última según corresponda. Tocar
+   **«Página X de Y»** permite moverse a la página que se
+   seleccione, solo si esa página existe.
+6. **Toque largo en un libro:** Información, Borrar caché
+   (con confirmación) y Borrar libro solo si la API expone
+   borrado seguro, también con confirmación.
 
 ### 4.3 Apps
 
-![Boceto del lanzador de apps: recientes arriba y todas abajo](bocetos/03-apps.png)
+![Boceto de Apps v1.3.0: fijadas y recientes minimizables sobre repisa, y todas](bocetos/03-apps.png)
 
-1. **Recientes** primero, icono + nombre.
-2. **Todas** las apps instaladas debajo, en cuadrícula. Apps fijadas máx 2 y recientes max 4, min 2.
+1. **Fijadas:** máximo 2, sobre su repisa. Toque largo en una app
+   para fijarla o quitarla. Los avisos (ej. «mantén presionada la
+   app») llevan **fondo blanco sólido** para leerse bien.
+2. **Recientes:** máximo 4, sobre su repisa.
+3. **Fijadas y Recientes se minimizan y amplían** tocando su título
+   o la flecha `^`/`v`. Al minimizar, **Todas** ocupa el espacio
+   liberado; minimizando ambas queda solo Todas. El estado se guarda.
+4. **Todas:** empieza después de la repisa de Recientes, sin
+   sobreponerse a ella, en cuadrícula paginada.
+5. **Nombres solo principales:** sin el subtítulo tras «/»
+   (nada de «/Dots and…»).
 
 ### 4.4 Ajustes e inicio predefinido
 
-![Boceto de ajustes: idioma, tema, ponerse de inicio con aviso y quitarse de inicio](bocetos/04-ajustes-inicio.png)
+![Boceto de Ajustes v1.3.0: idioma, tema, reloj y ponerse/quitarse de inicio](bocetos/04-ajustes-inicio.png)
 
 1. **Idioma:** ES | EN.
-2. **Tema:** Auto.
-3. **Definir como pantalla de inicio:** acción principal.
-4. **Aviso antes de confirmar:** abrirá al encender, tras el bloqueo
-   y al salir del lector y de otras apps. Sí / No.
-5. **Remover de inicio:** siempre visible, nunca escondido en un menú.
+2. **Tema:** Auto · Claro · Oscuro · Sistema.
+3. **Reloj:** 12 horas | 24 horas.
+4. **Ponerme como pantalla de inicio:** acción principal, con aviso
+   antes de confirmar: abrirá al encender, tras el bloqueo y al
+   salir del lector y de otras apps. Confirmar / Cancelar.
+5. **Quitarme de inicio:** siempre visible, nunca en un menú oculto.
+6. Actualizar datos, ayuda y acerca de con la versión.
 
 ### 4.5 Estados vacíos y de error
 
-- Sin libro actual: la zona 1 invita a elegir uno en Biblioteca.
+- Sin libro actual: la zona invita a elegir uno en Biblioteca.
 - Biblioteca vacía: mensaje claro, sin pantalla en blanco.
 - Una sección que falle no tumba la pantalla: se omite o se marca,
   el resto sigue funcionando.
-- Si un libro no tiene portada: lomo dibujado con el título.
+- Libro sin portada: lomo dibujado con el título.
 
 ## 5. Flujo principal
 
-1. Al abrir (o al encender, si es inicio): se ve el libro actual y
-   la repisa en curso. Arranque rápido, datos en caché pequeña.
-2. Toque en libro actual o en uno en curso → se abre en el lector.
-3. Al volver del lector, Estanterink se refresca con el progreso nuevo.
-4. Biblioteca → filtrar/ordenar → toque en portada → abre el libro.
-5. Apps → toque en icono → abre la app.
-6. Ajustes → ponerse de inicio solo con confirmación; quitarse
-   siempre a un toque visible.
-7. Salir (✕) vuelve a la página del sistema sin quitar el inicio.
-
-- **Nada avanza solo:** cada paso importante lo confirma el usuario.
-- Un toque abre el libro directo y dejar presionado da otras opciones.
-- Toque largo abre menu de opciones: Informacion▪borrar cache▪︎borrar libro▪︎ver en carpeta.
+1. Al abrir (o al encender, si es inicio): libro actual y repisa.
+   Arranque rápido desde caché pequeña; datos vivos tras el
+   primer frame, por secciones protegidas.
+2. Toque en libro actual o de la repisa → se abre en el lector.
+3. Al volver del lector, el progreso se refresca. Instalar una
+   versión nueva encima y volver a Inicio ya entra la nueva.
+4. Biblioteca → filtrar/buscar/ordenar → toque en portada → abre.
+5. Apps → toque en icono → abre; toque largo → fijar/quitar.
+6. Ponerse de inicio solo con confirmación; quitarse siempre
+   a un toque visible.
+7. **Nada avanza solo:** cada paso importante lo confirma Owari.
 
 ## 6. Controles
 
-- **Toque:** portadas, iconos y barra inferior; botones sin borde,
-  con símbolo + nombre, nunca solo icono críptico.
-- **Botones físicos de página:** avanzar/retroceder página en
-  Biblioteca y Apps. También en Inicio para rotar en curso.
-- **Back:** en inicio abre funciones del sistema; Back largo va a la
-  estantería del sistema (comportamiento del host, documentarlo en ayuda).
-- **Refresco parcial** al tocar; refresco completo solo si hace falta.
+- **Toque:** portadas, iconos y barra inferior. Los botones de
+  navegación y de arriba van **solo con icono grande, sin texto**,
+  proporcionales y fáciles de ver, para no ensuciar la interfaz.
+- **Toque largo:** opciones de libro y de app.
+- **Botones físicos de página:** en Biblioteca y Apps.
+- **Paginador:** flechas sin texto, `«`/`»` con más de 2 páginas
+  y selector al tocar «Página X de Y» (solo páginas existentes).
+- **Back:** en inicio abre funciones del sistema; Back largo va a
+  la estantería del sistema (comportamiento del host).
+- **Refresco parcial** al tocar; completo solo si hace falta.
 
 ## 7. Estética e identidad
 
-- **Identidad propia:** logo según el boceto de Owari: libro horizontal como base, 3 libros encima y uno inclinado apoyado en el libro anterior, respetando sus grises, tamaños y posiciones; cabecera con hora, fecha y batería, logo centrado y sin el nombre de la app para no saturar; título y % dentro de la portada; repisa limpia bajo los libros, con la etiqueta de la segunda repisa arriba; botones superiores Inicio/Ajustes solo icono grande, sin texto; en Inicio no va Salir;
-  todo dibujado con código, sin imágenes salvo portadas e iconos
+- **Logo:** libros verticales de distinto alto, ancho y gris sobre
+  base oscura tipo repisa, con el último **inclinado apoyado contra
+  el libro anterior**, no hacia la nada. Jugando con grises,
+  tamaños y posiciones, como el boceto de Owari.
+  Todo dibujado con código, sin imágenes salvo portadas e iconos
   que entrega el sistema y el icono de la app.
-- **Menú y pantallas con el mismo estilo:** encabezado y barra
-  inferior idénticos en todas.
-- **Tema:** Auto: Siguiendo el modo del lector.
+- **Símbolo por sección** en la cabecera (ver §4) y mismo estilo
+  en todas las pantallas. **Sin marcos** de sección ni exterior.
+- **Repisa** limpia bajo cada fila de libros o apps; títulos y
+  % dentro de la portada; etiqueta de la segunda repisa arriba.
+- **Tema:** Auto / Claro / Oscuro / Sistema, siguiendo el lector.
 - **Texto:** medir y ajustar para que ningún título se corte feo;
-  truncar con «…» solo como último recurso.
-El título del libro selwccionado (dejando presionado) o en lectura se ve como marquesina.
-- Repisa limpia dibujada bajo los libros de cada fila.
-- Portada en pantalla de reposo/bloqueo como Reading Home, como opcion a elegir o la que el usuario tenga.
+  truncar con «…» solo como último recurso. Avisos con fondo
+  blanco sólido.
 
 ## 8. Símbolos
 
-Cada símbolo significa algo y se explica en la ayuda de la app.
+Cada símbolo significa algo; los de navegación van sin texto.
 
 | Símbolo | Significado |
 |---|---|
-| ⌂ | Inicio |
-| ▦ | Biblioteca |
-| ▤ | Apps |
-| ⚙ | Ajustes |
-| ✕ | Salir a la página del sistema |
-| ↻ | Recargar datos |
+| Logo de libros | Inicio |
+| Repisa con lomos | Biblioteca |
+| 4 cuadrados, el superior derecho girado 45°, más gris y con trama de puntos, cada uno con gris distinto | Apps |
+| Engrane | Ajustes |
+| ⌂ Casa | Inicio (en la barra inferior) |
+| `‹` `›` | Página anterior / siguiente |
+| `«` `»` | Primera / última página (más de 2 páginas) |
+| `^` / `v` | Minimizar / ampliar repisa de Apps |
+| ✓ | Terminado |
 | ? | Ayuda |
-| ✅ | terminado | 
-| 🟢 | sin empezar |
 
-## 9. Vistas / modos con nombre
+## 9. Vistas con nombre
 
-Nombres, no números, como en los juegos.
+Nombres, no números.
 
 | Vista | Qué muestra |
 |---|---|
-| Inicio | Libro actual + en curso + apps recientes |
-| Biblioteca | Todos los libros, con filtro y orden |
-| Apps | Recientes y todas |
-| Ajustes | Idioma, tema, inicio predefinido |
-| Carpetas | Archivos y carpetas|
+| Inicio | Reloj grande, seguir leyendo, repisa, apps recientes |
+| Biblioteca | Todos los libros, filtro, búsqueda, orden, repisas |
+| Apps | Fijadas y recientes minimizables, y todas |
+| Ajustes | Idioma, tema, reloj, inicio predefinido |
+
+Sin vista de Archivos ni botón Salir (ver nota en §3).
 
 ## 10. Datos que se guardan
 
-- **Ajustes locales:** idioma, tema, orden y filtro elegidos.
-- **Caché pequeña:** conteos y datos para arrancar rápido; las
-  portadas se piden por página (máx. ~8 imágenes por sesión).
-- **Sin claves ni cuentas:** la app no pide credenciales de nada.
-- **Al actualizar:** conservar ajustes y estado de inicio, siempre;
-  instalar encima nunca debe borrar nada del usuario.
+- **Ajustes locales:** idioma, tema, reloj, filtro, orden, vista,
+  apps fijadas y estado minimizado de las repisas de Apps.
+- **Caché pequeña** en la carpeta de la app para arrancar rápido;
+  portadas/iconos por página, máximo ~8 imágenes por pantalla.
+- **Sin claves ni cuentas:** la app no pide credenciales.
+- **Al actualizar:** instalar encima conserva ajustes, fijadas,
+  caché y estado de inicio, siempre. Nunca se pone de inicio sola.
 - **Privacidad:** nada sale del lector; sin red, sin telemetría.
 
 ## 11. Errores y casos borde
@@ -179,44 +297,49 @@ Nombres, no números, como en los juegos.
   lo dice claro antes de descargar.
 - **Dos fallos antes del primer frame** siendo inicio: el host
   revierte a la página anterior. Por eso cada sección va protegida
-  (`pcall`) y el primer frame debe ser simple y rápido.
-- **Libro sin portada / portada corrupta:** lomo dibujado de respaldo.
-- **Muchos libros:** paginar; nunca cargar todas las portadas de golpe.
-- **Iconos lentos** (~230 ms cada uno): cargar por página o usar
-  medallones dibujados con código mientras llegan.
+  (`pcall`) y el primer frame es simple y rápido.
+- **Instalar encima con la app activa:** al volver a Inicio ya
+  corre la versión nueva, sin crashear.
+- **Portada corrupta / sin portada:** lomo dibujado de respaldo.
+- **Muchos libros o apps:** paginar; nunca cargar todo de golpe.
+- **Iconos lentos** (~230 ms): por página, máximo 8 imágenes.
 - **Coordenadas enteras** y primitivas por frame bajo control:
-  lecciones de hardware ya aprendidas en las apps anteriores.
+  lecciones de hardware de las apps anteriores.
 
-## 12. Criterios de terminado
+## 12. Criterios de terminado — v1.3.0
 
-- [ ] Se instala encima sin perder ajustes ni estado de inicio
-- [ ] Inicio, Biblioteca, Apps y Ajustes se ven bien en hardware
-- [ ] Libro actual abre donde iba; progreso se refresca al volver
-- [ ] Ponerse de inicio pide confirmación; quitarse siempre visible
-- [ ] Ninguna sección rota tumba la pantalla completa
-- [ ] Bilingüe ES/EN sin textos cortados
-- [ ] Icono limpio en el lanzador y logo dentro de la app
-- [ ] Las demás apps no cierran la app si fallan
-- [ ] Optimizado y no alenta el lector
-- [ ] Permite editar y personalizar las estanterias
-- [ ] Funciona sin cerrarse y sin impedir leer o usar apps
+- [x] Símbolo grande por sección, sin texto chiquito ni nombre
+- [x] Barra inferior siempre con dos botones solo icono
+- [x] Sin Archivos ni Salir; sin marcos de sección ni exterior
+- [x] Reloj grande en Inicio, fácil de ver
+- [x] Apps: fijadas/recientes minimizables, Todas sin sobreponerse,
+      avisos con fondo blanco, nombres sin subtítulo
+- [x] Paginador solo flechas, `«`/`»` y selector de página
+- [x] Se instala encima sin perder ajustes ni estado de inicio
+- [x] Bilingüe ES/EN sin textos cortados
+- [ ] **Luz verde de Owari en hardware** para declararla estable
+      y subirla a Git
 
 ## 13. Pruebas en hardware
 
-1. Instalar encima de la sonda y abrir: ¿se ve el libro actual real?
-2. Abrir un libro en curso y volver: ¿el porcentaje se actualizó?
-3. Biblioteca completa: filtro, orden y paginación con tus 12 libros.
-4. Abrir cada app desde el lanzador y volver.
-5. Ponerse de inicio, bloquear/desbloquear y reiniciar: ¿abre sola?
-6. Quitarse de inicio y confirmar que vuelve la página del sistema.
-7. Tema claro y oscuro en las cuatro pantallas siguiendo el sistema.
+1. Instalar encima y abrir: libro actual real, reloj grande.
+2. Abrir un libro y volver: progreso actualizado.
+3. Biblioteca: filtros, búsqueda, orden, cuadrícula/lista,
+   paginador con `«`/`»` y selector de página.
+4. Apps: fijar/quitar, minimizar/ampliar Fijadas y Recientes,
+   abrir cada app y volver.
+5. Ponerse de inicio, bloquear/desbloquear y reiniciar.
+6. Quitarse de inicio y confirmar la vuelta al sistema.
+7. Tema claro y oscuro en las cuatro pantallas.
 
-- **Solo en emulador:** decirlo claro en cada entrega.
-- **Veredicto de OwariDev:** pendiente, versión y fecha al aprobar.
+- **Solo en emulador:** decirlo claro en cada entrega
+  (v1.3.0: 68 checks en inkemu, 0 fallos).
+- **Veredicto de Owari:** pendiente para la v1.3.0.
 
 ## 14. Publicación GitHub / tienda
 
-- **Repo:** `OwariDev/Estanterink`, público cuando Owari diga.
+- **Repo:** `OwariDev/Estanterink`. A Git solo se sube tras la
+  luz verde de Owari en hardware; público cuando Owari diga.
 - **README bilingüe** con capturas simuladas como los juegos.
 - **Topic:** `licorice-ink-app`.
 - **Social preview:** imagen 1280×640, para que se vea al buscarla.
@@ -225,10 +348,11 @@ Nombres, no números, como en los juegos.
 - **Diferencia frente a Reading Home** (comunidad): estantería de
   verdad con biblioteca completa, todas las apps y bilingüe ES/EN.
 
-## 15. Fuera de alcance
+## 15. Fuera de alcance de esta versión
 
 - Descargar libros (eso es Dropboxink y OPDS del sistema).
 - Editar metadatos, colecciones en la nube o sincronizar progreso
   (eso es KOReader Sync).
-
----
+- Vista de Archivos (la API no deja ver la microSD libremente).
+- **Siguiente versión:** más ajustes y personalizable, tras la
+  luz verde de la v1.3.0 estable.
