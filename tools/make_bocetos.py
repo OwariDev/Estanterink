@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Bocetos anotados 480x800. Esquemas GDD, no capturas.
-Logo según boceto a mano de Owari: libros verticales de distinto alto,
-ancho, gris y posición sobre libro horizontal/base oscura tipo repisa,
-con uno diagonal apoyado a la derecha.
+Logo según corrección de Owari: libros verticales de distinto alto,
+ancho y gris sobre base oscura tipo repisa, con el último inclinado
+apoyado contra el libro anterior (tocándolo), no hacia la nada.
+La pantalla Inicio no lleva botón Salir: Biblioteca, Apps y Archivos.
 Cabecera: hora/fecha izquierda, batería con % junto, logo grande
 centrado a la derecha-centro, casa y engrane grandes a la derecha,
 sin texto bajo esos botones y sin nombre app. Iconos dibujados con
@@ -44,25 +45,30 @@ def dashed(d, box):
         d.line([x1,y,x1,min(y+6,y1)], fill=GRAY, width=2)
 
 def draw_logo(d, x, y, w=140, h=90):
-    """Logo del boceto a mano: grises, tamaños y posiciones variados.
-    Libros verticales desparejos sobre base oscura horizontal (libro/repisa
-    con patitas) y uno diagonal apoyado a la derecha. Diseño 140x90."""
+    """Logo según la imagen de Owari: negro alto, gris claro, blanco ancho
+    y gris medio, sobre repisa oscura con patitas. El último, blanco e
+    inclinado, se apoya contra la esquina superior del libro gris anterior:
+    su borde izquierdo lo toca/solapa, no queda flotando hacia la nada.
+    Diseño 140x90."""
     def P(px, py): return (x + px*w/140, y + py*h/90)
     def rect(x0,y0,x1,y1,**kw): d.rectangle([P(x0,y0),P(x1,y1)],**kw)
     lw=max(2,int(w/45))
-    # libro horizontal claro detrás, asomando entre los verticales
-    rect(28,52,96,68,outline=INK,width=lw,fill=MID)
-    # verticales: distinto alto/ancho/gris, ligeramente solapados
-    books=[(16,34,8,INK),(34,54,20,LIGHT),(52,78,14,PAPER),(76,96,26,MID)]
+    # verticales pegados, distinto alto/ancho/gris como la imagen
+    books=[(14,32,6,INK),(32,48,19,LIGHT),(48,70,12,PAPER),(70,88,25,MID)]
     for (x0,x1,top,fill) in books:
         rect(x0,top,x1,68,outline=INK,width=lw,fill=fill)
         # franja de lomo / título según contraste
         band = PAPER if fill==INK else GRAY
         d.line([P(x0+4,top+7),P(x1-4,top+7)],fill=band,width=max(1,lw-1))
         d.line([P(x0+4,58),P(x1-4,58)],fill=band,width=max(1,lw-1))
-    # diagonal apoyado a la derecha, blanco con lomo gris
-    d.polygon([P(98,68),P(116,18),P(134,26),P(118,68)],outline=INK,width=lw,fill=PAPER)
-    d.line([P(108,62),P(122,26)],fill=GRAY,width=max(1,lw-1))
+    # Inclinado blanco: la esquina/borde superior izquierdo entra sobre la
+    # esquina superior derecha del gris (x=88, top=25) y la punta inferior
+    # izquierda descansa en la repisa. Contacto visible, sin hueco.
+    d.polygon([P(78,22),P(94,10),P(130,60),P(113,69)],
+              outline=INK,width=lw,fill=PAPER)
+    # franjitas del lomo inclinado, paralelas a sus extremos
+    d.line([P(90,27),P(97,21)],fill=GRAY,width=max(1,lw-1))
+    d.line([P(109,55),P(116,49)],fill=GRAY,width=max(1,lw-1))
     # base oscura: libro horizontal / repisa gruesa con patitas
     rect(6,68,136,80,outline=INK,width=lw,fill=INK)
     d.line([P(14,74),P(128,74)],fill=PAPER,width=max(1,lw-1))
@@ -128,14 +134,16 @@ def canvas(title, subtitle):
         text(d,(24,70),title,12,True,GRAY)
     return img, d
 
-def bottom_bar(d, active=None, n=None):
-    # Solo borde superior, 4 opciones con símbolo y nombre
+def bottom_bar(d, active=None, n=None, include_exit=True):
+    # Solo borde superior, símbolo y nombre. En Inicio no hay Salir:
+    # Biblioteca, Apps y Archivos repartidos a lo ancho.
     y=724
     d.line([18,y,W-18,y], fill=INK, width=3)
     if n: badge(d, 24, y, n)
-    items=[("▦","Biblioteca"),("▤","Apps"),("▭","Archivos"),("✕","Salir")]
-    for i,(sym,name) in enumerate(items):
-        cx=72+i*112
+    items=[("▦","Biblioteca"),("▤","Apps"),("▭","Archivos")]
+    if include_exit: items.append(("✕","Salir"))
+    centers=[90,240,390] if len(items)==3 else [72,184,296,408]
+    for i,((sym,name),cx) in enumerate(zip(items,centers)):
         text(d,(cx,y+10),sym,24,True,INK,"ma")
         text(d,(cx,y+42),name,14,i==active,INK,"ma")
         if i==active: d.line([cx-34,y+66,cx+34,y+66],fill=INK,width=4)
@@ -220,7 +228,7 @@ def inicio():
     text(d,(44,552),"Apps recientes",19,True,INK,"la",serif=True); badge(d,24,552,4)
     for i,(name,kind) in enumerate([("Dropboxink","cloud"),("Damas y Ajedrez","chess"),("Buscaminasink","mine"),("Timbirichink","dots")]):
         app_icon(d,70+i*114,584,name,kind)
-    bottom_bar(d,None,5)
+    bottom_bar(d,None,5,include_exit=False)  # Inicio sin botón Salir
     img.save(OUT/"01-inicio.png")
 
 def biblioteca():
