@@ -106,7 +106,7 @@ Se busca por nombre de titulo.
 7. Salir (✕) vuelve a la página del sistema sin quitar el inicio.
 
 - **Nada avanza solo:** cada paso importante lo confirma el usuario.
-- Un toque abre el libro directo.
+- Un toque abre el libro directo y dejar presionado da otras opciones.
 - Toque largo abre menu de opciones: Informacion▪borrar cache▪︎borrar libro▪︎ver en carpeta.
 
 ## 6. Controles
@@ -146,8 +146,8 @@ Cada símbolo significa algo y se explica en la ayuda de la app.
 | ✕ | Salir a la página del sistema |
 | ↻ | Recargar datos |
 | ? | Ayuda |
-|  | terminado | 
-|  | sin empezar |
+| ✅ | terminado | 
+| 🟢 | sin empezar |
 
 ## 9. Vistas / modos con nombre
 
@@ -159,7 +159,7 @@ Nombres, no números, como en los juegos.
 | Biblioteca | Todos los libros, con filtro y orden |
 | Apps | Recientes y todas |
 | Ajustes | Idioma, tema, inicio predefinido |
-| `[YEUDIEL: …]` | ¿vista de colecciones/carpetas, o fuera de alcance? |
+| Carpetas | Archivos y carpetas|
 
 ## 10. Datos que se guardan
 
@@ -194,7 +194,10 @@ Nombres, no números, como en los juegos.
 - [ ] Ninguna sección rota tumba la pantalla completa
 - [ ] Bilingüe ES/EN sin textos cortados
 - [ ] Icono limpio en el lanzador y logo dentro de la app
-- [ ] `[YEUDIEL: agrega aquí tu criterio personal de «ya quedó»]`
+- [ ] Las demás apps no cierran la app si fallan
+- [ ] Optimizado y no alenta el lector
+- [ ] Permite editar y personalizar las estanterias
+- [ ] Funciona sin cerrarse y sin impedir leer o usar apps
 
 ## 13. Pruebas en hardware
 
@@ -204,10 +207,10 @@ Nombres, no números, como en los juegos.
 4. Abrir cada app desde el lanzador y volver.
 5. Ponerse de inicio, bloquear/desbloquear y reiniciar: ¿abre sola?
 6. Quitarse de inicio y confirmar que vuelve la página del sistema.
-7. Tema claro y oscuro en las cuatro pantallas.
+7. Tema claro y oscuro en las cuatro pantallas siguiendo el sistema.
 
 - **Solo en emulador:** decirlo claro en cada entrega.
-- **Veredicto de Yeudiel:** pendiente, versión y fecha al aprobar.
+- **Veredicto de OwariDev:** pendiente, versión y fecha al aprobar.
 
 ## 14. Publicación GitHub / tienda
 
@@ -225,20 +228,5 @@ Nombres, no números, como en los juegos.
 - Descargar libros (eso es Dropboxink y OPDS del sistema).
 - Editar metadatos, colecciones en la nube o sincronizar progreso
   (eso es KOReader Sync).
-- `[YEUDIEL: ¿qué más NO debe hacer esta versión?]`
 
 ---
-
-## Decisiones abiertas (resumen para Yeudiel)
-
-1. ¿Cuántos libros en curso en Inicio y de qué tamaño?
-2. ¿Filtro por texto, por estado, o ambos? ¿Orden por defecto?
-3. ¿Cuadrícula de portadas o lista? ¿Repisa dibujada o limpia?
-4. ¿Apps fijadas o solo recientes?
-5. ¿Un toque abre el libro o primero ficha?
-6. ¿Portada en pantalla de reposo?
-7. ¿Qué se ve sin portada? ¿Símbolos de terminado/sin empezar?
-8. ¿Colecciones/carpetas dentro o fuera de alcance?
-
-<!-- Al resolver cada decisión, mueve la respuesta a su sección
-     y borra el [YEUDIEL: ...] correspondiente. -->
