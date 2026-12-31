@@ -123,7 +123,7 @@ Se busca por nombre de titulo.
 
 ## 7. Estética e identidad
 
-- **Identidad propia:** logo de un libro horizontal como base, con 3 libros encima y uno diagonal, sobre repisa; arriba va el logo sin el nombre de la app para no saturar, y la etiqueta de la segunda repisa va arriba;
+- **Identidad propia:** logo según el boceto de Owari: libro horizontal como base, 3 libros encima y uno diagonal, respetando sus grises, tamaños y posiciones; cabecera con hora, fecha y batería, logo centrado y sin el nombre de la app para no saturar; título y % dentro de la portada; repisa limpia bajo los libros, con la etiqueta de la segunda repisa arriba;
   todo dibujado con código, sin imágenes salvo portadas e iconos
   que entrega el sistema y el icono de la app.
 - **Menú y pantallas con el mismo estilo:** encabezado y barra
@@ -132,7 +132,7 @@ Se busca por nombre de titulo.
 - **Texto:** medir y ajustar para que ningún título se corte feo;
   truncar con «…» solo como último recurso.
 El título del libro selwccionado (dejando presionado) o en lectura se ve como marquesina.
-- Repisa dibujada bajo cada fila de portadas (abajo de los nombres).
+- Repisa limpia dibujada bajo los libros de cada fila.
 - Portada en pantalla de reposo/bloqueo como Reading Home, como opcion a elegir o la que el usuario tenga.
 
 ## 8. Símbolos
