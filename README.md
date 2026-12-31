@@ -1,5 +1,5 @@
 # Estanterink 
-
+![Boceto de Logo v1.3.0:](bocetos/00-logo.png)
 ---
 
 ## 1. Nombre
