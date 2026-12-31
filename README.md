@@ -123,7 +123,7 @@ Se busca por nombre de titulo.
 
 ## 7. Estética e identidad
 
-- **Identidad propia:** logo según el boceto de Owari: libro horizontal como base, 3 libros encima y uno diagonal, respetando sus grises, tamaños y posiciones; cabecera con hora, fecha y batería, logo centrado y sin el nombre de la app para no saturar; título y % dentro de la portada; repisa limpia bajo los libros, con la etiqueta de la segunda repisa arriba;
+- **Identidad propia:** logo según el boceto de Owari: libro horizontal como base, 3 libros encima y uno diagonal, respetando sus grises, tamaños y posiciones; cabecera con hora, fecha y batería, logo centrado y sin el nombre de la app para no saturar; título y % dentro de la portada; repisa limpia bajo los libros, con la etiqueta de la segunda repisa arriba; botones superiores Inicio/Ajustes solo icono grande, sin texto;
   todo dibujado con código, sin imágenes salvo portadas e iconos
   que entrega el sistema y el icono de la app.
 - **Menú y pantallas con el mismo estilo:** encabezado y barra
