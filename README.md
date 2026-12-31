@@ -1,5 +1,7 @@
 # Estanterink
 
+![Logo](bocetos/00-logo.png)
+
 > **Estado:** En desarrollo.
 
 ---
@@ -121,7 +123,7 @@ Se busca por nombre de titulo.
 
 ## 7. Estética e identidad
 
-- **Identidad propia:** lomos de libros sobre repisa como logo,
+- **Identidad propia:** logo de un libro horizontal como base, con 3 libros encima y uno diagonal, sobre repisa; arriba va el logo sin el nombre de la app para no saturar, y la etiqueta de la segunda repisa va arriba;
   todo dibujado con código, sin imágenes salvo portadas e iconos
   que entrega el sistema y el icono de la app.
 - **Menú y pantallas con el mismo estilo:** encabezado y barra
