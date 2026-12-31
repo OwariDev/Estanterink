@@ -1,8 +1,8 @@
 # Estanterink
 
-**v1.3.0** · InkApp (`.xtapp`) en Lua para la **Xteink X4 Pro** (firmware stock XTOS Licorice). Una estantería tipo KOReader para tu lector: seguir leyendo, biblioteca en repisas con filtros, búsqueda y orden, apps fijadas y recientes, y pantalla de inicio opcional. Bilingüe ES/EN, todo dibujado con código salvo las portadas e iconos reales del lector, y sin red.
+**v1.3.0** · InkApp (`.xtapp`) en Lua para la **Xteink X4 Pro** (firmware stock XTOS Licorice). Una estantería propia en repisas para tu lector: seguir leyendo, biblioteca en repisas con filtros, búsqueda y orden, apps fijadas y recientes, y pantalla de inicio opcional. Bilingüe ES/EN, todo dibujado con código salvo las portadas e iconos reales del lector, y sin red.
 
-A KOReader-style bookshelf InkApp (`.xtapp`, Lua) for the **Xteink X4 Pro** (stock XTOS Licorice): continue reading, shelf library with filters, search and sort, pinned and recent apps, and an optional home screen. Bilingual ES/EN, everything drawn in code except the reader's real covers and app icons, and no network access.
+A bookshelf InkApp with its own shelf-based design (`.xtapp`, Lua) for the **Xteink X4 Pro** (stock XTOS Licorice): continue reading, shelf library with filters, search and sort, pinned and recent apps, and an optional home screen. Bilingual ES/EN, everything drawn in code except the reader's real covers and app icons, and no network access.
 
 ![Inicio](publish/screenshots/01-inicio-es.png) ![Biblioteca](publish/screenshots/02-biblioteca-es.png) ![Apps](publish/screenshots/03-apps-es.png) ![Ajustes](publish/screenshots/04-ajustes-es.png)
 
